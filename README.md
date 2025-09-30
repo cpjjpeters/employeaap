@@ -1,12 +1,12 @@
 # Employee Management Application (employeaap)
 
-A Spring Boot REST API application for managing employee data with MySQL database integration.
+A Spring Boot REST API application for managing employee data with MySQL/H2 database integration.
 
 ## Project Structure
 
 ```
 employeaap/
-├── src/main/java/com/gfg/employeapp/
+├── src/main/java/com/gfg/employeaap/
 │   ├── entity/
 │   │   └── Employee.java              # Employee JPA entity
 │   ├── repository/
@@ -21,7 +21,8 @@ employeaap/
 │   │   └── EmployeeConfig.java        # Configuration and sample data
 │   └── EmployeaapApplication.java     # Main application class
 ├── src/main/resources/
-│   └── application.properties         # Application configuration
+│   ├── application.properties         # MySQL configuration
+│   └── application-h2.properties     # H2 configuration
 └── pom.xml                           # Maven dependencies
 ```
 
@@ -31,7 +32,7 @@ employeaap/
 - **Spring Boot 3.1.5**
 - **Spring Data JPA**
 - **Spring Web**
-- **MySQL 8.0**
+- **MySQL 8.0** / **H2 Database** (for testing)
 - **Maven**
 - **Spring Boot DevTools**
 
@@ -40,13 +41,9 @@ employeaap/
 The application creates an `employee` table with the following fields:
 
 - `id` (Long) - Primary Key, Auto-generated
-- `first_name` (String) - Employee's first name
-- `last_name` (String) - Employee's last name
+- `name` (String) - Employee's full name
 - `email` (String) - Unique email address
-- `phone_number` (String) - Contact number
-- `hire_date` (Date) - Date of joining
-- `salary` (Double) - Employee salary
-- `department` (String) - Department name
+- `age` (Integer) - Employee's age
 
 ## API Endpoints
 
@@ -61,75 +58,92 @@ The application creates an `employee` table with the following fields:
 ### Search and Filter Operations
 
 - **GET** `/api/employees/email/{email}` - Get employee by email
-- **GET** `/api/employees/department/{department}` - Get employees by department
+- **GET** `/api/employees/age/{age}` - Get employees by age
 - **GET** `/api/employees/search?name={name}` - Search employees by name
-- **GET** `/api/employees/salary-range?minSalary={min}&maxSalary={max}` - Get employees by salary range
 
 ### Statistics
 
 - **GET** `/api/employees/count` - Get total employee count
-- **GET** `/api/employees/count/department/{department}` - Get employee count by department
 
 ## Configuration
 
 ### Database Configuration
 
-Update `src/main/resources/application.properties` with your MySQL configuration:
+#### Option 1: MySQL Database (Production)
+The application uses environment variables for MySQL configuration:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/employeedb?createDatabaseIfNotExist=true
-spring.datasource.username=your_username
-spring.datasource.password=your_password
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
+```
+
+#### Option 2: H2 Database (Testing)
+For testing, use the H2 profile which requires no setup:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=h2
 ```
 
 ### Prerequisites
 
+**For H2 (Testing):**
+1. **Java 17** installed
+2. **Maven** for dependency management
+
+**For MySQL (Production):**
 1. **Java 17** installed
 2. **MySQL 8.0** running on localhost:3306
 3. **Maven** for dependency management
 
 ## Running the Application
 
-1. **Clone or navigate to the project directory:**
+1. **Navigate to the project directory:**
    ```bash
    cd ~/IdeaProjects/employeaap
    ```
 
-2. **Start MySQL server** and ensure it's running on port 3306
+2. **Choose your database option:**
 
-3. **Run the application:**
+   **Option A: H2 Database (Easiest - for testing)**
    ```bash
-   mvn spring-boot:run
+   mvn spring-boot:run -Dspring-boot.run.profiles=h2
    ```
 
-4. **Access the API:**
+   **Option B: MySQL Database (for production)**
+   ```bash
+   # Set your MySQL password
+   export DB_PASSWORD="your_mysql_password"
+   mvn spring-boot:run
+   
+   # OR run in one command
+   DB_PASSWORD="your_mysql_password" mvn spring-boot:run
+   ```
+
+3. **Access the API:**
    - Base URL: `http://localhost:8080`
    - API endpoints: `http://localhost:8080/api/employees`
+   - H2 Console (if using H2): `http://localhost:8080/h2-console`
 
 ## Sample Data
 
 The application automatically creates sample employee data on startup:
 
-- John Doe (Engineering)
-- Jane Smith (Engineering) 
-- Mike Johnson (Marketing)
-- Sarah Williams (HR)
-- David Brown (Finance)
+- John Doe (age: 30, email: john.doe@example.com)
+- Jane Smith (age: 25, email: jane.smith@example.com)
+- Mike Johnson (age: 28, email: mike.johnson@example.com)
+- Sarah Williams (age: 32, email: sarah.williams@example.com)
+- David Brown (age: 35, email: david.brown@example.com)
 
 ## Example API Calls
 
 ### Create Employee
 ```bash
-curl -X POST http://localhost:8080/api/employees \
-  -H "Content-Type: application/json" \
+curl -X POST http://localhost:8080/api/employees \\
+  -H "Content-Type: application/json" \\
   -d '{
-    "firstName": "Alice",
-    "lastName": "Johnson",
+    "name": "Alice Johnson",
     "email": "alice.johnson@example.com",
-    "phoneNumber": "+1-555-0123",
-    "hireDate": "2023-01-15",
-    "salary": 72000.0,
-    "department": "Engineering"
+    "age": 29
   }'
 ```
 
@@ -138,9 +152,40 @@ curl -X POST http://localhost:8080/api/employees \
 curl http://localhost:8080/api/employees
 ```
 
+### Get Employee by ID
+```bash
+curl http://localhost:8080/api/employees/1
+```
+
+### Get Employee by Email
+```bash
+curl http://localhost:8080/api/employees/email/john.doe@example.com
+```
+
+### Get Employees by Age
+```bash
+curl http://localhost:8080/api/employees/age/30
+```
+
 ### Search Employees by Name
 ```bash
 curl http://localhost:8080/api/employees/search?name=John
+```
+
+### Update Employee
+```bash
+curl -X PUT http://localhost:8080/api/employees/1 \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "name": "John Doe Updated",
+    "email": "john.doe.updated@example.com",
+    "age": 31
+  }'
+```
+
+### Delete Employee
+```bash
+curl -X DELETE http://localhost:8080/api/employees/1
 ```
 
 ## Response Format
@@ -161,12 +206,23 @@ All API responses follow this format:
 
 The application includes comprehensive error handling with appropriate HTTP status codes and descriptive error messages.
 
+## H2 Database Console
+
+When running with H2 profile, you can access the database console:
+
+- **URL**: `http://localhost:8080/h2-console`
+- **JDBC URL**: `jdbc:h2:mem:employeedb`
+- **Username**: `sa`
+- **Password**: (leave empty)
+
 ## Development Features
 
 - **Hot reloading** with Spring Boot DevTools
 - **SQL logging** for debugging
 - **CORS** enabled for frontend integration
 - **Comprehensive validation** and error handling
+- **H2 Console** for database inspection during testing
+- **Environment variable configuration** for secure credentials
 
 ## License
 
