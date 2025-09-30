@@ -1,6 +1,8 @@
 # Employee Management Application (employeaap)
 
 A Spring Boot REST API application for managing employee data with MySQL/H2 database integration.
+Read the full article and tutorial here:
+https://www.geeksforgeeks.org/java/spring-boot-microservices-communication-using-resttemplate-with-example/
 
 ## Project Structure
 
