@@ -2,15 +2,28 @@ package com.gfg.employeaap.configuration;
 
 import com.gfg.employeaap.entity.Employee;
 import com.gfg.employeaap.repository.EmployeeRepo;
+import org.modelmapper.ModelMapper;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
 @Configuration
 public class EmployeeConfig {
-    
+
+
+    @Bean
+    public ModelMapper modelMapperBean() {
+        return new ModelMapper();
+    }
+
+    @Bean
+    public RestTemplate restTemplateBean() {
+        return new RestTemplate();
+    }
+
     @Bean
     CommandLineRunner commandLineRunner(EmployeeRepo employeeRepo) {
         return args -> {

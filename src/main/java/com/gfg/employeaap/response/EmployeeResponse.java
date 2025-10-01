@@ -1,105 +1,54 @@
 package com.gfg.employeaap.response;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gfg.addressapp.response.AddressResponse;
 
-import java.util.List;
-
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class EmployeeResponse {
-    
-    private boolean success;
-    private String message;
-    private Object data;
-    private List<String> errors;
-    private long timestamp;
-    
-    // Default constructor
-    public EmployeeResponse() {
-        this.timestamp = System.currentTimeMillis();
+
+    private int id;
+    private String name;
+    private String email;
+    private String age;
+
+    // Add AddressResponse Here
+    private AddressResponse addressResponse;
+
+    public int getId() {
+        return id;
     }
-    
-    // Constructor for successful response with data
-    public EmployeeResponse(boolean success, String message, Object data) {
-        this();
-        this.success = success;
-        this.message = message;
-        this.data = data;
+
+    public void setId(int id) {
+        this.id = id;
     }
-    
-    // Constructor for error response
-    public EmployeeResponse(boolean success, String message, List<String> errors) {
-        this();
-        this.success = success;
-        this.message = message;
-        this.errors = errors;
+
+    public String getName() {
+        return name;
     }
-    
-    // Static methods for common response types
-    public static EmployeeResponse success(String message, Object data) {
-        return new EmployeeResponse(true, message, data);
+
+    public void setName(String name) {
+        this.name = name;
     }
-    
-    public static EmployeeResponse success(String message) {
-        return new EmployeeResponse(true, message, null);
+
+    public String getEmail() {
+        return email;
     }
-    
-    public static EmployeeResponse error(String message) {
-        return new EmployeeResponse(false, message, (Object) null);
+
+    public void setEmail(String email) {
+        this.email = email;
     }
-    
-    public static EmployeeResponse error(String message, List<String> errors) {
-        return new EmployeeResponse(false, message, errors);
+
+    public String getAge() {
+        return age;
     }
-    
-    // Getters and Setters
-    public boolean isSuccess() {
-        return success;
+
+    public void setAge(String age) {
+        this.age = age;
     }
-    
-    public void setSuccess(boolean success) {
-        this.success = success;
+
+    public AddressResponse getAddressResponse() {
+        return addressResponse;
     }
-    
-    public String getMessage() {
-        return message;
-    }
-    
-    public void setMessage(String message) {
-        this.message = message;
-    }
-    
-    public Object getData() {
-        return data;
-    }
-    
-    public void setData(Object data) {
-        this.data = data;
-    }
-    
-    public List<String> getErrors() {
-        return errors;
-    }
-    
-    public void setErrors(List<String> errors) {
-        this.errors = errors;
-    }
-    
-    public long getTimestamp() {
-        return timestamp;
-    }
-    
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
-    }
-    
-    @Override
-    public String toString() {
-        return "EmployeeResponse{" +
-                "success=" + success +
-                ", message='" + message + '\'' +
-                ", data=" + data +
-                ", errors=" + errors +
-                ", timestamp=" + timestamp +
-                '}';
+
+    public void setAddressResponse(AddressResponse addressResponse) {
+        this.addressResponse = addressResponse;
     }
 }
